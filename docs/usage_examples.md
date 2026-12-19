@@ -1,4 +1,3 @@
-
 # Usage Examples
 ## C++ File-Based Database System
 
@@ -70,13 +69,36 @@ Output:
 Record deleted successfully.
 ```
 
-### 6. File Persistence
+### 6. Duplicate ID Handling
 
-Records are stored in database.txt.
+Input:
+```text
+Choice: 1
+ID: 101
+Name: Aman
+Data: C++ Project
+```
 
-After restarting the program, previously saved records can be loaded again.
+Output:
+```text
+Record ID already exists.
+```
 
-### 7. Exit
+This prevents duplicate record IDs.
+
+### 7. File Persistence
+
+Records are stored in a text file named `database.txt`.
+
+Example stored record:
+
+```text
+101|Tamanna|C++ Project
+```
+
+When the database is initialized again, previously saved records are loaded from the file.
+
+### 8. Exit
 
 Input:
 ```text
@@ -87,3 +109,6 @@ Output:
 ```text
 Exiting Database System.
 ```
+
+### Conclusion
+These examples demonstrate the basic operations of the C++ File-Based Database System, including record management and permanent file storage.
