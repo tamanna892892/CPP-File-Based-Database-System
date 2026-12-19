@@ -1,7 +1,5 @@
 #include "../include/Database.h"
-#include "../include/Index.h"
 #include "../include/Serialization.h"
-
 #include <iostream>
 #include <fstream>
 #include <mutex>
@@ -10,7 +8,6 @@ using namespace std;
 
 namespace {
     mutex databaseMutex;
-    RecordIndex recordIndex;
 }
 
 Database::Database(string file) {
