@@ -13,6 +13,8 @@ A C++ based file-driven database system that stores and manages records permanen
 - Serialization and deserialization
 - File-based permanent storage
 - Basic thread synchronization using mutex
+- Duplicate record ID handling
+- Automatic index rebuilding after deletion
 
 ## Project Structure
 
@@ -33,6 +35,10 @@ CPP-File-Based-Database-System/
 |-- tests/
 |   |-- test_database.cpp
 |
+|-- docs/
+|   |-- documentation.md
+|   |-- usage_examples.md
+|
 |-- README.md
 ```
 
@@ -42,20 +48,32 @@ CPP-File-Based-Database-System/
 
 ## Compilation
 
+Compile the main application:
+
 ```bash
-g++ -std=c++11 src/main.cpp src/Database.cpp src/Index.cpp src/Serialization.cpp -o database
+g++ -std=c++11 -pthread src/main.cpp src/Database.cpp src/Index.cpp src/Serialization.cpp -o database
 ```
 
 ## Run
+
+On Linux:
 
 ```bash
 ./database
 ```
 
-## Testing
+On Windows:
 
 ```bash
-g++ -std=c++11 tests/test_database.cpp src/Database.cpp src/Index.cpp src/Serialization.cpp -o test_database
+database.exe
+```
+
+## Testing
+
+Compile the test program:
+
+```bash
+g++ -std=c++11 -pthread tests/test_database.cpp src/Database.cpp src/Index.cpp src/Serialization.cpp -o test_database
 ```
 
 Run the test executable:
@@ -64,8 +82,28 @@ Run the test executable:
 ./test_database
 ```
 
+## Test Coverage
+The project includes tests for:
+
+1. Creating records
+2. Reading records
+3. Searching records
+4. Updating records
+5. Deleting records
+6. Duplicate ID handling
+7. File persistence
+
 ## Data Storage
-Records are stored in a text file named `database.txt`.
+Records are stored permanently in a text file named `database.txt`.
+
+Each record is serialized in the following format:
+
+```text
+ID|Name|Data
+```
+
+## Documentation
+Detailed project documentation and usage examples are available in the `docs/` folder.
 
 ## Author
 Tamnna
