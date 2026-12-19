@@ -1,0 +1,28 @@
+
+name: C++ Database Build and Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile main application
+        run: |
+          g++ -std=c++11 -pthread src/main.cpp src/Database.cpp src/Index.cpp src/Serialization.cpp -o database
+
+      - name: Compile unit tests
+        run: |
+          g++ -std=c++11 -pthread tests/test_database.cpp src/Database.cpp src/Index.cpp src/Serialization.cpp -o test_database
+
+      - name: Run unit tests
+        run: ./test_database
