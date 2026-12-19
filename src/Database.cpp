@@ -5,8 +5,6 @@
 #include <iostream>
 #include <fstream>
 #include <mutex>
-#include <unordered_map>
-#include <sstream>
 
 using namespace std;
 
@@ -33,7 +31,9 @@ void Database::loadRecords() {
         Record record;
 
         if (Serialization::deserialize(line, record)) {
-            if (recordIndex.find(record.id, *new long long)) {
+            long long position;
+
+            if (recordIndex.find(record.id, position)) {
                 continue;
             }
 
