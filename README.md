@@ -68,4 +68,4 @@ Run the test executable:
 Records are stored in a text file named `database.txt`.
 
 ## Author
-Tamanna
+Tamnna
