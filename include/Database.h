@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include "Index.h"
 
 using namespace std;
 
@@ -16,6 +17,7 @@ class Database {
 private:
     string filename;
     vector<Record> records;
+    RecordIndex recordIndex;
 
     void loadRecords();
     void saveRecords();
