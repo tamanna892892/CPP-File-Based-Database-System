@@ -1,13 +1,18 @@
 #include "../include/Database.h"
+#include "../include/Index.h"
+#include "../include/Serialization.h"
+
 #include <iostream>
 #include <fstream>
-#include <sstream>
 #include <mutex>
+#include <unordered_map>
+#include <sstream>
 
 using namespace std;
 
 namespace {
     mutex databaseMutex;
+    RecordIndex recordIndex;
 }
 
 Database::Database(string file) {
@@ -17,23 +22,23 @@ Database::Database(string file) {
 
 void Database::loadRecords() {
     lock_guard<mutex> lock(databaseMutex);
+
     records.clear();
+    recordIndex.clear();
 
     ifstream input(filename);
     string line;
 
     while (getline(input, line)) {
-        stringstream ss(line);
-        string id, name, data;
+        Record record;
 
-        if (getline(ss, id, '|') &&
-            getline(ss, name, '|') &&
-            getline(ss, data)) {
-            try {
-                records.push_back({stoi(id), name, data});
-            } catch (...) {
-                cerr << "Skipping invalid record.\n";
+        if (Serialization::deserialize(line, record)) {
+            if (recordIndex.find(record.id, *new long long)) {
+                continue;
             }
+
+            records.push_back(record);
+            recordIndex.add(record.id, records.size() - 1);
         }
     }
 }
@@ -47,23 +52,23 @@ void Database::saveRecords() {
     }
 
     for (const auto& record : records) {
-        output << record.id << "|"
-               << record.name << "|"
-               << record.data << "\n";
+        output << Serialization::serialize(record) << "\n";
     }
 }
 
 void Database::createRecord(int id, string name, string data) {
     lock_guard<mutex> lock(databaseMutex);
 
-    for (const auto& record : records) {
-        if (record.id == id) {
-            cout << "Record ID already exists.\n";
-            return;
-        }
+    long long position;
+
+    if (recordIndex.find(id, position)) {
+        cout << "Record ID already exists.\n";
+        return;
     }
 
     records.push_back({id, name, data});
+    recordIndex.add(id, records.size() - 1);
+
     saveRecords();
     cout << "Record created successfully.\n";
 }
@@ -86,45 +91,54 @@ void Database::readRecords() {
 void Database::updateRecord(int id, string name, string data) {
     lock_guard<mutex> lock(databaseMutex);
 
-    for (auto& record : records) {
-        if (record.id == id) {
-            record.name = name;
-            record.data = data;
-            saveRecords();
-            cout << "Record updated successfully.\n";
-            return;
-        }
+    long long position;
+
+    if (!recordIndex.find(id, position)) {
+        cout << "Record not found.\n";
+        return;
     }
 
-    cout << "Record not found.\n";
+    records[position].name = name;
+    records[position].data = data;
+
+    saveRecords();
+    cout << "Record updated successfully.\n";
 }
 
 void Database::deleteRecord(int id) {
     lock_guard<mutex> lock(databaseMutex);
 
-    for (auto it = records.begin(); it != records.end(); ++it) {
-        if (it->id == id) {
-            records.erase(it);
-            saveRecords();
-            cout << "Record deleted successfully.\n";
-            return;
-        }
+    long long position;
+
+    if (!recordIndex.find(id, position)) {
+        cout << "Record not found.\n";
+        return;
     }
 
-    cout << "Record not found.\n";
+    records.erase(records.begin() + position);
+    recordIndex.clear();
+
+    for (size_t i = 0; i < records.size(); i++) {
+        recordIndex.add(records[i].id, i);
+    }
+
+    saveRecords();
+    cout << "Record deleted successfully.\n";
 }
 
 void Database::searchRecord(int id) {
     lock_guard<mutex> lock(databaseMutex);
 
-    for (const auto& record : records) {
-        if (record.id == id) {
-            cout << record.id << " | "
-                 << record.name << " | "
-                 << record.data << "\n";
-            return;
-        }
+    long long position;
+
+    if (!recordIndex.find(id, position)) {
+        cout << "Record not found.\n";
+        return;
     }
 
-    cout << "Record not found.\n";
+    const Record& record = records[position];
+
+    cout << record.id << " | "
+         << record.name << " | "
+         << record.data << "\n";
 }
